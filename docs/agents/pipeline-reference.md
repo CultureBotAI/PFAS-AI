@@ -34,7 +34,7 @@ Makefile                 # Pipeline automation (NO justfile)
    - Input: base TSV files (original seed: 6 organisms, 23 publications; 116 genome and 38 publication records on 2026-12-04)
    - Process: Search NCBI, KEGG, UniProt, PDB with PFAS-specific terms
    - Output: Extended TSV files with `source=extend1`
-   - URL Generation: download links, direct where the module builds a file URL (e.g. NCBI annotation FTP); BioSample: landing page
+   - URL Generation: download links; NCBI annotation: an FTP path pattern with wildcards, so the user finds the file; BioSample: landing page
 
 2. **extend2 (Document Extraction)**: Extract experimental data from publications
    - Input: Publication URLs from publications table
