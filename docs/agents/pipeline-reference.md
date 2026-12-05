@@ -31,10 +31,10 @@ Makefile                 # Pipeline automation (NO justfile)
 **Two-Phase Extension Model**:
 
 1. **extend1 (Database Enrichment)**: Query external APIs to find related data
-   - Input: Seed TSV files (6 organisms, 23 publications)
+   - Input: base TSV files (original seed: 6 organisms, 23 publications; 116 genome and 38 publication records on 2026-12-04)
    - Process: Search NCBI, KEGG, UniProt, PDB with PFAS-specific terms
    - Output: Extended TSV files with `source=extend1`
-   - URL Generation: Direct download links for all resources
+   - URL Generation: download links, direct where the module builds a file URL (e.g. NCBI annotation FTP); BioSample: landing page
 
 2. **extend2 (Document Extraction)**: Extract experimental data from publications
    - Input: Publication URLs from publications table
@@ -42,7 +42,7 @@ Makefile                 # Pipeline automation (NO justfile)
    - Output: Additional rows in chemicals, assays, bioprocesses with `source=extend2` or DOI
    - Cross-Reference: `extendbypub` appends publication IDs to source column with `|` delimiter
 
-**Reaction Categories**: Reactions table includes `reaction_category` column (from PFAS_Reactions reference data):
+**Reaction Categories**: Reactions table includes `reaction_category` column (from PFAS_Reactions reference data). The counts below are rows in the category files (113 reactions); `make merge-reactions` drops duplicate reaction identifiers, so `PFAS_Data_for_AI_reactions_extended.tsv` holds 107 (15/38/17/10/27 in the order below) and no `important_genes` rows (counted 2026-12-04):
 - `dehalogenase` - C-F bond cleavage (16 reactions)
 - `fluoride_resistance` - Fluoride transport (38 reactions)
 - `hydrocarbon_degradation` - Alkane metabolism (19 reactions)
@@ -99,7 +99,7 @@ Pipeline automation that:
 - **Experimental (6)**: ReactionRecord, ChemicalCompoundRecord, AssayMeasurementRecord, BioprocessConditionsRecord, ScreeningResultRecord, ProtocolRecord
 - **New (4)**: TranscriptomicsRecord, StrainRecord, GrowthMediaRecord, MediaIngredientRecord
 
-**Ontology Mappings**: NCBITaxon, SRA, CHEBI, ENVO, MIXS, UniProtKB, GO, EC, RHEA, KEGG, PDB, OBI, BAO, PubChem
+**Ontology Mappings** (the schema's declared prefixes): NCBI (Gene), NCBITaxon, SRA, CHEBI, ENVO, UniProtKB, GO, EC, RHEA, KEGG, PDB, DOI, PMID, OBI, BAO, PubChem, ChEMBL
 
 **Using LinkML Tools**:
 ```bash

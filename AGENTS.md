@@ -6,7 +6,7 @@ Read [docs/agents/pipeline-reference.md](docs/agents/pipeline-reference.md) befo
 
 ## Repository Overview
 
-PFAS-AI - ML-enabled automated data pipeline for PFAS biodegradation research. Extends small seed datasets (6 organisms, 23 publications) into comprehensive research databases by integrating NCBI, KEGG, UniProt, PDB, and other biological databases.
+PFAS-AI - ML-enabled automated data pipeline for PFAS biodegradation research. Extends small seed datasets (originally 6 organisms and 23 publications; the base TSVs held 116 genome and 38 publication records on 2026-12-04) into comprehensive research databases by integrating NCBI, KEGG, UniProt, PDB, and other biological databases.
 
 **Scientific Focus**: Per- and polyfluoroalkyl substances (PFAS) biodegradation using machine learning-guided microbial consortia design. Key targets: C-F bond cleavage enzymes (dehalogenases, defluorinases), fluoride resistance (CrcB, FEX transporters), hydrocarbon degraders for PFAS backbone metabolism, and dechlorinating microbes with potential C-F bond cleavage activity.
 
@@ -31,8 +31,9 @@ make validate-schema      # 6. Validate against LinkML
 make status               # 7. Check results
 ```
 
-**Individual Table Extensions** (extend1):
+**Individual Table Extensions** (extend1; `make update-all` runs all of these):
 - `make update-genomes` - NCBI Assembly/BioSample for PFAS microbes
+- `make update-biosamples` - NCBI BioSample search for PFAS-relevant samples
 - `make update-pathways` - KEGG/MetaCyc dehalogenation pathways
 - `make update-genes` - UniProt/KEGG dehalogenases and fluoride exporters
 - `make update-structures` - PDB structures for dehalogenases
@@ -44,6 +45,7 @@ make status               # 7. Check results
 - `make update-transcriptomics` - SRA/GEO RNA-seq datasets
 - `make update-strains` - Culture collection IDs and procurement
 - `make update-media` - Growth media formulations
+- `make update-bioprocesses`, `make update-screening`, `make update-protocols` - manual-entry placeholders that only print the template path
 
 **Update Specific Tables**:
 ```bash
@@ -56,10 +58,10 @@ uv run python src/extract_from_documents.py --pdf-dir data/publications --output
 ```
 
 **Reaction Data Management**:
-- `make merge-reactions` - Merge PFAS_Reactions category files (static reference data, 113 reactions)
+- `make merge-reactions` - Merge PFAS_Reactions category files (static reference data: 113 reactions in the five category files, 107 after the merge drops duplicate reaction identifiers)
 - PFAS_Reactions_* files in `data/txt/sheet/PFAS_Reactions/` are static reference data (not extended)
 - New reactions extend main `PFAS_Data_for_AI_reactions_extended.tsv` only (no category-specific extensions)
-- The reactions table includes a `reaction_category` column from that reference data; categories and counts are in `data/txt/sheet/PFAS_Reactions/README.md`
+- The reactions table includes a `reaction_category` column from that reference data; categories and per-file counts are in `data/txt/sheet/PFAS_Reactions/README.md`
 
 **KG-Microbe Integration**:
 - `make create-kg-db` - Create DuckDB knowledge graph `data/kgm/kg-microbe.duckdb` (generated) from the TSV files in `data/kgm/`
@@ -83,14 +85,16 @@ uv run ruff format src/     # Code formatting
 ```
 
 ### Makefile targets that point at missing files (checked 2026-12-04)
-- `make test` runs `test_annotation_urls.py` from the repo root; the file is `src/test_annotation_urls.py`. Its doctest steps are `uv run python -m doctest src/parsers.py -v` and the same for `src/ncbi_search.py`.
+- `make test` runs `test_annotation_urls.py` from the repo root; the file is `src/test_annotation_urls.py`, which also calls `get_annotation_download_url` without importing it (needs `from ncbi_search import get_annotation_download_url`). Its doctest steps are `uv run python -m doctest src/parsers.py -v` and the same for `src/ncbi_search.py`.
+- `make add-annotations` runs `add_annotation_urls.py` from the repo root; the file is `src/add_annotation_urls.py`.
+- `make extend-api` runs `src/extend_api.py` and `make extend-from-pfas-degraders` runs `src/extend_from_pfas_degraders.py`; neither file is in the repository.
 - `make create-kg-db` runs `src/kg_database.py`; the module is `src/kg_analysis/kg_database.py` (`uv run python src/kg_analysis/kg_database.py --create --stats`).
 - `make query-kg-db` runs `examples/query_knowledge_graph.py`, which is not in the repository.
 
 ## Data Pipeline
 
 **Two-Phase Extension Model**:
-1. **extend1 (Database Enrichment)**: seed TSVs → NCBI, KEGG, UniProt, PDB searches with PFAS-specific terms → extended TSV files with `source=extend1` and direct download URLs
+1. **extend1 (Database Enrichment)**: seed TSVs → NCBI, KEGG, UniProt, PDB searches with PFAS-specific terms → extended TSV files with `source=extend1` and download URLs (BioSample: landing page)
 2. **extend2 (Document Extraction)**: publication URLs → download PDFs → markdown → extracted rows in chemicals, assays, bioprocesses with `source=extend2` or DOI; `extendbypub` appends publication IDs to the source column with `|` delimiter
 
 **Source Provenance System**:
